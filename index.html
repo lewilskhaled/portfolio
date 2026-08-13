@@ -48,6 +48,10 @@
     --glow-y: 30%;
   }
   * { scroll-behavior: smooth; }
+  html {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
   body {
     background-color: #0b0f1e;
     background-image:
@@ -58,8 +62,13 @@
     font-family: 'Inter', sans-serif;
     color: #e2e8f0;
     overflow-x: hidden;
+    max-width: 100%;
+    position: relative;
   }
   h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+
+  section, header, footer, nav, .glass { max-width: 100%; }
+  img { max-width: 100%; height: auto; }
 
   /* Cursor spotlight, hero only */
   #spotlight{
