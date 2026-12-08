@@ -46,6 +46,9 @@ form h2{font-size:1.6rem;margin-top:1.1rem}
 .it div.t{padding:.6rem .7rem;font-size:.85rem;line-height:1.3}
 .it div.t b{display:block}
 .it .link{color:var(--acc);padding:0 .7rem .7rem}
+.it .act{display:flex;gap:1rem}.it .act .ed{color:var(--ink)}
+.cancel{display:block;margin-top:1rem}
+form.editing{border-color:var(--acc);box-shadow:0 0 0 3px rgba(217,68,43,.18)}
 .toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:.8rem 1.2rem;font-weight:600;z-index:9}
 .toast.bad{background:var(--acc)}
 .empty{color:var(--mute);padding:1rem 0}
@@ -83,13 +86,14 @@ form h2{font-size:1.6rem;margin-top:1.1rem}
   <div class="cols" id="c-affiches">
     <form id="fa">
       <h2 class="disp">Nouvelle affiche</h2>
-      <label for="a-img">Image</label><input id="a-img" name="img" type="file" accept="image/*" required>
-      <p class="hint">JPG, PNG, WebP. Redimensionnée automatiquement.</p>
+      <label for="a-img">Image</label><input id="a-img" name="img" type="file" accept="image/*" required data-req>
+      <p class="hint">JPG, PNG, WebP. Redimensionnée automatiquement.</p><p class="hint editonly" hidden>Laisse vide pour garder l’image actuelle.</p>
       <label for="a-titre">Titre</label><input id="a-titre" name="titre" required maxlength="80">
       <label for="a-cat">Catégorie</label><input id="a-cat" name="cat" maxlength="40" placeholder="Événement, Musique…" list="cats">
       <datalist id="cats"></datalist>
       <label for="a-lien">Lien du post (facultatif)</label><input id="a-lien" name="lien" type="url" placeholder="https://…">
       <button class="btn" type="submit">Publier</button>
+      <button class="link cancel" type="button" hidden>Annuler la modification</button>
     </form>
     <div class="grid" id="g-affiches"></div>
   </div>
@@ -105,8 +109,9 @@ form h2{font-size:1.6rem;margin-top:1.1rem}
       <label for="m-ratio">Format</label>
       <select id="m-ratio" name="ratio"><option value="9/16">Vertical (reel)</option><option value="16/9">Horizontal</option></select>
       <label for="m-outils">Outils (facultatif)</label><input id="m-outils" name="outils" maxlength="40" placeholder="CapCut, Premiere Pro…">
-      <label for="m-poster">Image de couverture (facultatif)</label><input id="m-poster" name="poster" type="file" accept="image/*">
+      <label for="m-poster">Image de couverture (facultatif)</label><input id="m-poster" name="poster" type="file" accept="image/*"><p class="hint editonly" hidden>Laisse vide pour garder la couverture actuelle.</p>
       <button class="btn" type="submit">Publier</button>
+      <button class="link cancel" type="button" hidden>Annuler la modification</button>
     </form>
     <div class="grid" id="g-montages"></div>
   </div>
@@ -115,8 +120,8 @@ form h2{font-size:1.6rem;margin-top:1.1rem}
   <div class="cols" id="c-musiques" hidden>
     <form id="fu">
       <h2 class="disp">Nouvel extrait</h2>
-      <label for="u-audio">Fichier audio</label><input id="u-audio" name="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" required>
-      <p class="hint">MP3, WAV, M4A… Ton extrait est découpé et compressé automatiquement.</p>
+      <label for="u-audio">Fichier audio</label><input id="u-audio" name="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" required data-req>
+      <p class="hint">MP3, WAV, M4A… Ton extrait est découpé et compressé automatiquement.</p><p class="hint editonly" hidden><b>Laisse vide pour garder l’extrait actuel.</b> Pour changer le début ou la durée, choisis à nouveau le fichier d’origine.</p>
       <label for="u-titre">Titre</label><input id="u-titre" name="titre" required maxlength="80">
       <label for="u-cat">Style (facultatif)</label><input id="u-cat" name="cat" maxlength="40" placeholder="Afrobeat, Trap, Lo-fi…">
       <label for="u-desc">Détail (facultatif)</label><input id="u-desc" name="desc" maxlength="60" placeholder="Compo, mix, instru…">
@@ -124,8 +129,9 @@ form h2{font-size:1.6rem;margin-top:1.1rem}
       <label for="u-dur">Durée (secondes, 90 max)</label><input id="u-dur" name="dur" type="number" min="5" max="90" step="1" value="30">
       <p class="hint">Jusqu’à 1 minute : qualité maximale. Entre 1 min et 1 min 30 : légèrement compressé.</p>
       <label for="u-lien">Lien du morceau entier (facultatif)</label><input id="u-lien" name="lien" type="url" placeholder="Spotify, YouTube, SoundCloud…">
-      <label for="u-cover">Pochette (facultatif)</label><input id="u-cover" name="cover" type="file" accept="image/*">
+      <label for="u-cover">Pochette (facultatif)</label><input id="u-cover" name="cover" type="file" accept="image/*"><p class="hint editonly" hidden>Laisse vide pour garder la pochette actuelle.</p>
       <button class="btn" type="submit">Publier</button>
+      <button class="link cancel" type="button" hidden>Annuler la modification</button>
     </form>
     <div class="grid" id="g-musiques"></div>
   </div>
@@ -139,7 +145,7 @@ form h2{font-size:1.6rem;margin-top:1.1rem}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection,doc,getDocs,query,orderBy,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,collection,doc,getDocs,query,orderBy,serverTimestamp,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -163,7 +169,7 @@ $('#out').onclick=()=>signOut(auth);
 
 /* onglets */
 const TABS=['affiches','montages','musiques'];
-TABS.forEach(n=>$('#t-'+n).onclick=()=>{tab=n;
+TABS.forEach(n=>$('#t-'+n).onclick=()=>{if(edit)resetForm(edit.k);tab=n;
   TABS.forEach(k=>{$('#t-'+k).setAttribute('aria-selected',k===n);$('#c-'+k).hidden=k!==n;});render();});
 
 /* réduit l'image (le site est ainsi rapide, même en 4G) */
@@ -179,27 +185,53 @@ async function shrink(file,steps,limit){
 }
 const busy=(f,b)=>f.querySelector('.btn').disabled=b;
 
-/* publier une affiche */
-$('#fa').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.img.files[0];if(!file)return;busy(f,true);
+/* modification d'un élément déjà publié */
+const FORMS={affiches:{f:'#fa',n:'Nouvelle affiche',e:'Modifier l’affiche'},montages:{f:'#fm',n:'Nouveau montage',e:'Modifier le montage'},musiques:{f:'#fu',n:'Nouvel extrait',e:'Modifier l’extrait'}};
+let edit=null,ROWS=[];
+function resetForm(k){
+  const f=$(FORMS[k].f);f.reset();edit=null;f.classList.remove('editing');
+  f.querySelector('h2').textContent=FORMS[k].n;f.querySelector('.btn').textContent='Publier';
+  f.querySelector('.cancel').hidden=true;f.querySelectorAll('.editonly').forEach(x=>x.hidden=true);
+  f.querySelectorAll('[data-req]').forEach(i=>i.required=true);
+  if(k==='musiques'){f.start.value=0;f.dur.value=30;}
+}
+function openEdit(k,r){
+  resetForm(k);const f=$(FORMS[k].f);edit={k,id:r.id,r};f.classList.add('editing');
+  f.querySelector('h2').textContent=FORMS[k].e;f.querySelector('.btn').textContent='Enregistrer';
+  f.querySelector('.cancel').hidden=false;f.querySelectorAll('.editonly').forEach(x=>x.hidden=false);
+  f.querySelectorAll('[data-req]').forEach(i=>i.required=false);
+  f.titre.value=r.titre||'';
+  if(k==='affiches'){f.cat.value=r.cat||'';f.lien.value=r.lien||'';}
+  if(k==='montages'){const t=['youtube','lien','src'].find(x=>r[x])||'youtube';f.type.value=t;f.val.value=r[t]||'';f.ratio.value=r.ratio||'9/16';f.outils.value=r.outils||'';}
+  if(k==='musiques'){f.cat.value=r.cat||'';f.desc.value=r.desc||'';f.lien.value=r.lien||'';f.start.value=r.start??0;f.dur.value=r.dur??30;}
+  f.scrollIntoView({behavior:'smooth',block:'start'});f.titre.focus({preventScroll:true});
+}
+Object.keys(FORMS).forEach(k=>$(FORMS[k].f).querySelector('.cancel').onclick=()=>resetForm(k));
+
+/* publier ou modifier une affiche */
+$('#fa').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.img.files[0];if(!edit&&!file)return;busy(f,true);
   try{
-    const full=await shrink(file,[[1800,.86],[1600,.78],[1400,.7],[1200,.62]],990000);
-    const thumb=await shrink(file,[[640,.75]]);
-    const ref=doc(collection(db,'affiches')),b=writeBatch(db);
-    b.set(ref,{titre:f.titre.value.trim(),cat:f.cat.value.trim(),lien:f.lien.value.trim(),thumb,createdAt:serverTimestamp()});
-    b.set(doc(db,'images',ref.id),{data:full});
-    await b.commit();f.reset();toast('Publié — visible sur le site.');render();
+    const d={titre:f.titre.value.trim(),cat:f.cat.value.trim(),lien:f.lien.value.trim()};
+    let full=null;
+    if(file){full=await shrink(file,[[1800,.86],[1600,.78],[1400,.7],[1200,.62]],990000);d.thumb=await shrink(file,[[640,.75]]);}
+    const b=writeBatch(db);
+    if(edit){b.update(doc(db,'affiches',edit.id),d);if(full)b.set(doc(db,'images',edit.id),{data:full});}
+    else{const ref=doc(collection(db,'affiches'));b.set(ref,{...d,createdAt:serverTimestamp()});b.set(doc(db,'images',ref.id),{data:full});}
+    await b.commit();const was=!!edit;resetForm('affiches');toast(was?'Modifié.':'Publié — visible sur le site.');render();
   }catch(err){console.error(err);toast('Échec : '+(err.code||err.message),true);}
   busy(f,false);};
 
-/* publier un montage */
+/* publier ou modifier un montage */
 $('#fm').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true);
   try{
     let v=f.val.value.trim();const t=f.type.value;
     if(t==='youtube'){const m=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);if(m)v=m[1];}
-    const d={titre:f.titre.value.trim(),ratio:f.ratio.value,outils:f.outils.value.trim(),[t]:v,createdAt:serverTimestamp()};
+    const d={titre:f.titre.value.trim(),ratio:f.ratio.value,outils:f.outils.value.trim(),[t]:v};
     if(f.poster.files[0])d.poster=await shrink(f.poster.files[0],[[700,.75]]);
-    await writeBatch(db).set(doc(collection(db,'montages')),d).commit();
-    f.reset();toast('Publié — visible sur le site.');render();
+    const b=writeBatch(db);
+    if(edit){['youtube','lien','src'].forEach(x=>{if(x!==t)d[x]=deleteField();});b.update(doc(db,'montages',edit.id),d);}
+    else b.set(doc(collection(db,'montages')),{...d,createdAt:serverTimestamp()});
+    await b.commit();const was=!!edit;resetForm('montages');toast(was?'Modifié.':'Publié — visible sur le site.');render();
   }catch(err){console.error(err);toast('Échec : '+(err.code||err.message),true);}
   busy(f,false);};
 
@@ -227,16 +259,20 @@ async function makeExtract(file,start,dur){
   }
 }
 const toURL=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b);});
-$('#fu').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.audio.files[0];if(!file)return;busy(f,true);toast('Préparation de l’extrait…');
+$('#fu').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.audio.files[0];if(!edit&&!file)return;
+  const start=Math.max(0,+f.start.value||0),dur=Math.min(90,Math.max(5,+f.dur.value||30));
+  if(edit&&!file&&(start!==(edit.r.start??0)||dur!==(edit.r.dur??30))){toast('Pour changer le début ou la durée, choisis à nouveau le fichier audio d’origine.',true);return;}
+  busy(f,true);if(file)toast('Préparation de l’extrait…');
   try{
-    const start=Math.max(0,+f.start.value||0),dur=Math.min(90,Math.max(5,+f.dur.value||30));
-    const data=await toURL(await makeExtract(file,start,dur));
-    if(data.length>1000000)throw new Error('Extrait trop long : raccourcis la durée.');
-    const d={titre:f.titre.value.trim(),cat:f.cat.value.trim(),desc:f.desc.value.trim(),lien:f.lien.value.trim(),createdAt:serverTimestamp()};
+    let data=null;
+    if(file){data=await toURL(await makeExtract(file,start,dur));if(data.length>1000000)throw new Error('Extrait trop long : raccourcis la durée.');}
+    const d={titre:f.titre.value.trim(),cat:f.cat.value.trim(),desc:f.desc.value.trim(),lien:f.lien.value.trim()};
+    if(file){d.start=start;d.dur=dur;}
     if(f.cover.files[0])d.cover=await shrink(f.cover.files[0],[[500,.75]]);
-    const ref=doc(collection(db,'musiques')),b=writeBatch(db);
-    b.set(ref,d);b.set(doc(db,'audios',ref.id),{data});
-    await b.commit();f.reset();f.start.value=0;f.dur.value=30;toast('Publié — visible sur le site.');render();
+    const b=writeBatch(db);
+    if(edit){b.update(doc(db,'musiques',edit.id),d);if(data)b.set(doc(db,'audios',edit.id),{data});}
+    else{const ref=doc(collection(db,'musiques'));b.set(ref,{...d,createdAt:serverTimestamp()});b.set(doc(db,'audios',ref.id),{data});}
+    await b.commit();const was=!!edit;resetForm('musiques');toast(was?'Modifié.':'Publié — visible sur le site.');render();
   }catch(err){console.error(err);toast('Échec : '+(err.code||err.message),true);}
   busy(f,false);};
 
@@ -246,13 +282,14 @@ async function render(){
   try{
     const snap=await getDocs(query(collection(db,tab),orderBy('createdAt','desc')));
     if(snap.empty){g.innerHTML='<p class="empty">Rien pour l’instant. Ajoute ton premier élément.</p>';return;}
-    const rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));
+    const rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));ROWS=rows;
     const img=r=>r.thumb||r.poster||r.cover;
-    g.innerHTML=rows.map(r=>`<div class="it ${tab==='montages'?'v':tab==='musiques'?'s':''}"><div class="th" style="${img(r)?`background-image:url('${esc(img(r))}')`:''}">${img(r)?'':tab==='musiques'?'♪':'Vidéo'}</div><div class="t"><b>${esc(r.titre)}</b>${esc(r.cat||r.outils||r.desc||'')}</div><button class="link" data-id="${esc(r.id)}">Supprimer</button></div>`).join('');
+    g.innerHTML=rows.map(r=>`<div class="it ${tab==='montages'?'v':tab==='musiques'?'s':''}"><div class="th" style="${img(r)?`background-image:url('${esc(img(r))}')`:''}">${img(r)?'':tab==='musiques'?'♪':'Vidéo'}</div><div class="t"><b>${esc(r.titre)}</b>${esc(r.cat||r.outils||r.desc||'')}</div><div class="act"><button class="link ed" data-ed="${esc(r.id)}">Modifier</button><button class="link" data-id="${esc(r.id)}">Supprimer</button></div></div>`).join('');
     if(tab==='affiches')$('#cats').innerHTML=[...new Set(rows.map(r=>r.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
-    g.onclick=async ev=>{const b=ev.target.closest('button[data-id]');if(!b||!confirm('Supprimer définitivement ?'))return;
+    g.onclick=async ev=>{const ed=ev.target.closest('button[data-ed]');if(ed){const r=ROWS.find(x=>x.id===ed.dataset.ed);if(r)openEdit(tab,r);return;}
+      const b=ev.target.closest('button[data-id]');if(!b||!confirm('Supprimer définitivement ?'))return;
       const x=writeBatch(db);x.delete(doc(db,tab,b.dataset.id));if(tab==='affiches')x.delete(doc(db,'images',b.dataset.id));if(tab==='musiques')x.delete(doc(db,'audios',b.dataset.id));
-      try{await x.commit();toast('Supprimé.');render();}catch(err){toast('Échec : '+(err.code||err.message),true);}};
+      try{await x.commit();if(edit&&edit.id===b.dataset.id)resetForm(tab);toast('Supprimé.');render();}catch(err){toast('Échec : '+(err.code||err.message),true);}};
   }catch(err){console.error(err);g.innerHTML='<p class="empty">Impossible de charger ('+esc(err.code||err.message)+').</p>';}
 }
 </script>
