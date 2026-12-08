@@ -219,6 +219,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 <noscript><p style="padding:2rem">Ce portfolio a besoin de JavaScript pour afficher la galerie. Retrouve mes travaux sur Instagram : @ledka_hs.</p></noscript>
 
+<script src="firebase-config.js"></script>
 <script>
 /* =====================================================================
    TES TRAVAUX — c'est ici (et seulement ici) que tu ajoutes tes œuvres.
@@ -252,11 +253,14 @@ const PLAY='<span class="play"><svg viewBox="0 0 18 20"><path d="M0 0v20l18-10z"
 let tab='affiches', cat='Tous', view=null;
 
 /* compteurs */
+function counts(){
 const plur=(n,a,b)=>n+' '+(n>1?b:a);
 $('#cnt-affiches').textContent=AFFICHES.length?plur(AFFICHES.length,'affiche','affiches'):'bientôt';
 $('#cnt-montages').textContent=MONTAGES.length?plur(MONTAGES.length,'vidéo','vidéos'):'bientôt';
 $('#tc-affiches').textContent=AFFICHES.length||'';
 $('#tc-montages').textContent=MONTAGES.length||'';
+}
+counts();
 
 /* affiches */
 function drawPosters(){
@@ -297,7 +301,7 @@ function open(kind,list,i){view={kind,list,i};show();$('#vw').hidden=false;docum
 function close(){$('#vw').hidden=true;$('#vs').innerHTML='';document.body.style.overflow='';view=null;}
 function show(){
   const {kind,list,i}=view, it=list[i], s=$('#vs');
-  if(kind==='img') s.innerHTML=`<img src="${esc(it.src)}" alt="Affiche — ${esc(it.titre)}">`;
+  if(kind==='img'){ s.innerHTML=`<img src="${esc(it.full||it.src)}" alt="Affiche — ${esc(it.titre)}">`; if(it.id&&!it.full)fullImg(it); }
   else if(it.youtube) s.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${esc(it.youtube)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${esc(it.titre)}"></iframe>`;
   else s.innerHTML=`<video src="${esc(it.src)}" controls autoplay playsinline ${it.poster?`poster="${esc(it.poster)}"`:''} style="${it.ratio==='9/16'?'height:calc(100dvh - 8.5rem);aspect-ratio:9/16;object-fit:contain':''}"></video>`;
   $('#vt').innerHTML='<b>'+esc(it.titre)+'</b>'+(it.cat||it.outils?' — '+esc(it.cat||it.outils):'')+(it.lien&&kind==='img'?' · <a href="'+esc(it.lien)+'" target="_blank" rel="noopener">voir le post</a>':'');
@@ -311,6 +315,22 @@ document.addEventListener('keydown',e=>{if(!view)return;if(e.key==='Escape')clos
 let tx=null;$('#vw').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
 $('#vw').addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>60)go(d<0?1:-1);});
 
+/* contenu ajouté depuis la page admin */
+let REST='',KEY='';
+const S=f=>f&&f.stringValue!=null?f.stringValue:'';
+function fullImg(it){fetch(REST+'/images/'+it.id+'?key='+KEY).then(r=>r.json()).then(d=>{const v=S(d.fields&&d.fields.data);if(!v)return;it.full=v;if(view&&view.list[view.i]===it){const im=$('#vs img');if(im)im.src=v;}}).catch(()=>{});}
+async function loadRemote(){
+  const C=window.LK&&LK.firebase;if(!C||!C.projectId||/VOTRE/.test(C.projectId))return false;
+  REST='https://firestore.googleapis.com/v1/projects/'+C.projectId+'/databases/(default)/documents';KEY=C.apiKey;
+  const list=async c=>{const r=await fetch(REST+'/'+c+'?pageSize=300&orderBy=createdAt%20desc&key='+KEY);return r.ok?((await r.json()).documents||[]):[];};
+  try{
+    const [a,m]=await Promise.all([list('affiches'),list('montages')]);
+    const fa=a.map(d=>{const f=d.fields||{};return{id:d.name.split('/').pop(),src:S(f.thumb),titre:S(f.titre),cat:S(f.cat),lien:S(f.lien)};}).filter(x=>x.src);
+    const fm=m.map(d=>{const f=d.fields||{};return{titre:S(f.titre),youtube:S(f.youtube),src:S(f.src),lien:S(f.lien),poster:S(f.poster),ratio:S(f.ratio)||'16/9',outils:S(f.outils)};});
+    AFFICHES.unshift(...fa);MONTAGES.unshift(...fm);return fa.length+fm.length>0;
+  }catch(e){return false;}
+}
+
 /* onglets + navigation par #affiches / #montages */
 function setTab(t,scroll){
   tab=t;
@@ -322,6 +342,7 @@ function setTab(t,scroll){
 function route(first){const h=location.hash.slice(1);if(h==='affiches'||h==='montages')setTab(h,!first||true);else if(first)setTab('affiches',false);}
 window.addEventListener('hashchange',()=>route(false));
 route(true);
+loadRemote().then(ch=>{if(ch){counts();setTab(tab,false);}});
 
 /* animations : apparition au défilement, compteurs, barre de progression, barre du haut qui se range */
 function count(root){root.querySelectorAll('[data-to]').forEach(n=>{const to=+n.dataset.to,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1300);n.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);});}
