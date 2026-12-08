@@ -48,6 +48,9 @@ form h2{font-size:1.6rem;margin-top:1.1rem}
 .it .link{color:var(--acc);padding:0 .7rem .7rem}
 .it .act{display:flex;gap:1rem}.it .act .ed{color:var(--ink)}
 .cancel{display:block;margin-top:1rem}
+.it .mv{display:flex;justify-content:space-between;padding:.1rem .7rem .5rem}
+.it .mv .link{padding:0;color:var(--ink);font-size:.8rem}
+.it .mv .link:disabled{opacity:.25;cursor:default;text-decoration:none}
 form.editing{border-color:var(--acc);box-shadow:0 0 0 3px rgba(217,68,43,.18)}
 .toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:.8rem 1.2rem;font-weight:600;z-index:9}
 .toast.bad{background:var(--acc)}
@@ -271,7 +274,7 @@ $('#fu').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.audio.fil
     if(f.cover.files[0])d.cover=await shrink(f.cover.files[0],[[500,.75]]);
     const b=writeBatch(db);
     if(edit){b.update(doc(db,'musiques',edit.id),d);if(data)b.set(doc(db,'audios',edit.id),{data});}
-    else{const ref=doc(collection(db,'musiques'));b.set(ref,{...d,createdAt:serverTimestamp()});b.set(doc(db,'audios',ref.id),{data});}
+    else{const ref=doc(collection(db,'musiques'));const first=Math.min(0,...ROWS.map(r=>typeof r.ordre==='number'?r.ordre:0))-1;b.set(ref,{...d,ordre:first,createdAt:serverTimestamp()});b.set(doc(db,'audios',ref.id),{data});}
     await b.commit();const was=!!edit;resetForm('musiques');toast(was?'Modifié.':'Publié — visible sur le site.');render();
   }catch(err){console.error(err);toast('Échec : '+(err.code||err.message),true);}
   busy(f,false);};
@@ -282,11 +285,16 @@ async function render(){
   try{
     const snap=await getDocs(query(collection(db,tab),orderBy('createdAt','desc')));
     if(snap.empty){g.innerHTML='<p class="empty">Rien pour l’instant. Ajoute ton premier élément.</p>';return;}
-    const rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));ROWS=rows;
+    const rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));if(tab==='musiques')rows.sort((a,b)=>(typeof a.ordre==='number'?a.ordre:1e9)-(typeof b.ordre==='number'?b.ordre:1e9));ROWS=rows;
     const img=r=>r.thumb||r.poster||r.cover;
-    g.innerHTML=rows.map(r=>`<div class="it ${tab==='montages'?'v':tab==='musiques'?'s':''}"><div class="th" style="${img(r)?`background-image:url('${esc(img(r))}')`:''}">${img(r)?'':tab==='musiques'?'♪':'Vidéo'}</div><div class="t"><b>${esc(r.titre)}</b>${esc(r.cat||r.outils||r.desc||'')}</div><div class="act"><button class="link ed" data-ed="${esc(r.id)}">Modifier</button><button class="link" data-id="${esc(r.id)}">Supprimer</button></div></div>`).join('');
+    g.innerHTML=rows.map((r,i)=>`<div class="it ${tab==='montages'?'v':tab==='musiques'?'s':''}"><div class="th" style="${img(r)?`background-image:url('${esc(img(r))}')`:''}">${img(r)?'':tab==='musiques'?'♪':'Vidéo'}</div><div class="t">${tab==='musiques'?'<span class="cap">Position '+(i+1)+'</span>':''}<b>${esc(r.titre)}</b>${esc(r.cat||r.outils||r.desc||'')}</div>${tab==='musiques'?`<div class="mv"><button class="link" data-mv="-1" data-mid="${esc(r.id)}" ${i===0?'disabled':''} aria-label="Placer avant">◀ Avant</button><button class="link" data-mv="1" data-mid="${esc(r.id)}" ${i===rows.length-1?'disabled':''} aria-label="Placer après">Après ▶</button></div>`:''}<div class="act"><button class="link ed" data-ed="${esc(r.id)}">Modifier</button><button class="link" data-id="${esc(r.id)}">Supprimer</button></div></div>`).join('');
     if(tab==='affiches')$('#cats').innerHTML=[...new Set(rows.map(r=>r.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
-    g.onclick=async ev=>{const ed=ev.target.closest('button[data-ed]');if(ed){const r=ROWS.find(x=>x.id===ed.dataset.ed);if(r)openEdit(tab,r);return;}
+    g.onclick=async ev=>{
+      const mv=ev.target.closest('button[data-mv]');
+      if(mv){const i=ROWS.findIndex(x=>x.id===mv.dataset.mid),j=i+ +mv.dataset.mv;if(i<0||j<0||j>=ROWS.length)return;
+        const a=[...ROWS];[a[i],a[j]]=[a[j],a[i]];const x=writeBatch(db);a.forEach((r,n)=>{if(r.ordre!==n)x.update(doc(db,'musiques',r.id),{ordre:n});});
+        try{await x.commit();render();}catch(err){toast('Échec : '+(err.code||err.message),true);}return;}
+      const ed=ev.target.closest('button[data-ed]');if(ed){const r=ROWS.find(x=>x.id===ed.dataset.ed);if(r)openEdit(tab,r);return;}
       const b=ev.target.closest('button[data-id]');if(!b||!confirm('Supprimer définitivement ?'))return;
       const x=writeBatch(db);x.delete(doc(db,tab,b.dataset.id));if(tab==='affiches')x.delete(doc(db,'images',b.dataset.id));if(tab==='musiques')x.delete(doc(db,'audios',b.dataset.id));
       try{await x.commit();if(edit&&edit.id===b.dataset.id)resetForm(tab);toast('Supprimé.');render();}catch(err){toast('Échec : '+(err.code||err.message),true);}};
