@@ -172,6 +172,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .vw .btn:hover{color:var(--acc)}
 .vw .x{top:.5rem;right:.6rem}.vw .pv{left:.2rem;top:50%;margin-top:-26px}.vw .nx{right:.2rem;top:50%;margin-top:-26px}
 @media(min-width:900px){.vw{padding-left:5rem;padding-right:5rem}}
+@media(min-width:900px){
+.intro{--bleed:calc(var(--pad) + max(0px,(100vw - var(--max))/2))}
+.intro .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.5rem;align-items:start}
+.intro h1{font-size:clamp(3.2rem,5.4vw,5.8rem)}
+.intro .pic{align-self:start;position:sticky;top:61px;width:calc(100% + var(--bleed));margin:0 calc(-1*var(--bleed)) 0 0!important;min-height:calc(100svh - 61px);display:flex;align-items:flex-end}
+.intro .pic img{width:100%;max-height:calc(100svh - 61px);object-position:right bottom}
+}
 @media(max-width:899px){
 .intro{min-height:0;align-items:flex-start}
 .intro::after{background:linear-gradient(180deg,rgba(26,8,3,.82) 0%,rgba(26,8,3,.68) 55%,rgba(26,8,3,.9) 100%)}
@@ -181,7 +188,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .intro .role{max-width:none}
 .intro .cta{gap:.6rem;margin-top:1.5rem}
 .intro .cta a{flex:1 1 9.5rem;text-align:center;padding:.95rem 1rem}
-.intro .pic img{width:122%;max-width:none;margin-left:-22%;max-height:none}
+.intro .pic{width:100%;max-width:30rem;margin:0 auto!important;padding:0 .4rem}
+.intro .pic img{width:100%;max-width:100%;height:auto;margin:0 auto;max-height:none;object-position:center bottom}
+.intro .pic::before{left:10%;right:10%}
 .hero h2{font-size:clamp(3rem,15vw,6rem)}
 .lead{font-size:1.02rem}
 .index a{gap:.7rem}
