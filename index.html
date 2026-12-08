@@ -148,17 +148,22 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .vid>button:hover .play{background:var(--acc);transform:scale(1.08)}
 .vid>button:hover .play path{fill:#fff}
 /* musique */
-.tracks{display:grid;gap:.9rem;max-width:860px}
-.trk{display:grid;grid-template-columns:84px 1fr;gap:1rem;align-items:center;padding:.8rem;border:1px solid var(--line);background:#faf8f4;animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k,0)*45ms)}
-.trk.on{border-color:var(--ink)}
-.tp{position:relative;width:84px;aspect-ratio:1;border:0;padding:0;cursor:pointer;background:#2a0d05 center/cover no-repeat}
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.6rem,3.6vw,2.5rem) clamp(.9rem,2.5vw,1.6rem)}
+@media(min-width:700px){.tracks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.tracks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.trk{min-width:0;animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k,0)*45ms)}
+.cv{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 18px 30px -20px rgba(22,21,19,.6),0 2px 6px -2px rgba(22,21,19,.18),inset 0 0 0 1px rgba(22,21,19,.1);transition:box-shadow .3s}
+.cv.nc{aspect-ratio:1;display:grid;place-items:center;background:#2a0d05;color:rgba(246,239,230,.5);font-size:2.6rem}
+.ctl{display:flex;align-items:center;gap:.8rem;margin-top:.85rem}
+.trk.on .cv{box-shadow:0 0 0 3px var(--acc),0 18px 30px -20px rgba(22,21,19,.6)}
+.tp{position:relative;flex:none;width:50px;height:50px;border:0;border-radius:50%;padding:0;cursor:pointer;background:none}
 .tp .play{left:50%;top:50%;bottom:auto;margin:-25px 0 0 -25px}
 .tp .play .i-pa{display:none;margin-left:0}
 .trk.pl .play .i-pl{display:none}.trk.pl .play .i-pa{display:block}
 .tp:hover .play,.trk.pl .play{background:var(--acc);transform:scale(1.08)}
 .tp:hover .play path,.trk.pl .play path,.tp:hover .play rect,.trk.pl .play rect{fill:#fff}
 .ti{min-width:0}
-.ti b{display:block;font-weight:800;font-size:1.05rem;line-height:1.2}
+.ti b{display:block;font-weight:800;font-size:1rem;line-height:1.2;overflow-wrap:anywhere}
 .ti>span{display:block;color:var(--mute);font-size:.85rem;margin-top:.15rem}
 .tbar{display:flex;align-items:center;gap:.7rem;margin-top:.7rem}
 .tbar input{flex:1;min-width:0;accent-color:var(--acc);height:4px;cursor:pointer}
@@ -166,7 +171,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .tt{font:600 .72rem 'Archivo';font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 .tl{display:inline-block;margin-top:.6rem;font:600 .72rem 'Archivo';letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
 .tl:hover{color:var(--acc)}
-@media(max-width:480px){.trk{grid-template-columns:68px 1fr;gap:.8rem}.tp{width:68px}.tp .play{transform:scale(.85)}.tp:hover .play,.trk.pl .play{transform:scale(.92)}}
+@media(max-width:480px){.ctl{gap:.6rem}.tp{width:44px;height:44px}.tp .play{transform:scale(.88)}.tp:hover .play,.trk.pl .play{transform:scale(.95)}.ti b{font-size:.92rem}.tt{font-size:.66rem}}
 .empty{padding:3rem 0;max-width:30rem;color:#3a3732}
 .empty b{display:block;font-weight:800;font-stretch:68%;text-transform:uppercase;font-size:2rem;line-height:1;margin-bottom:.7rem}
 
@@ -430,7 +435,7 @@ const IPL='<svg class="i-pl" viewBox="0 0 18 20"><path d="M0 0v20l18-10z" fill="
 function drawMusic(){
   au.pause();cur=-1;const el=$('#list-musique');
   if(!MUSIQUES.length){el.innerHTML='<div class="empty"><b>Bientôt</b>Mes créations musicales arrivent ici.</div>';return;}
-  el.innerHTML=MUSIQUES.map((m,i)=>`<article class="trk" style="--k:${i}" data-i="${i}"><button class="tp" aria-label="Écouter ${esc(m.titre)}"${m.cover?` style="background-image:url('${esc(m.cover)}')"`:''}><span class="play">${IPL}</span></button><div class="ti"><b>${esc(m.titre)}</b>${m.cat||m.desc?`<span>${esc([m.cat,m.desc].filter(Boolean).join(' · '))}</span>`:''}<div class="tbar"><input type="range" min="0" max="1000" value="0" disabled aria-label="Position dans ${esc(m.titre)}"><span class="tt">0:00</span></div>${m.lien?`<a class="tl" href="${esc(m.lien)}" target="_blank" rel="noopener">Écouter en entier ↗</a>`:''}</div></article>`).join('');
+  el.innerHTML=MUSIQUES.map((m,i)=>`<article class="trk" style="--k:${i}" data-i="${i}">${m.cover?`<img class="cv" src="${esc(m.cover)}" alt="Pochette — ${esc(m.titre)}" ${i<8?'':'loading="lazy"'} decoding="async">`:'<div class="cv nc" aria-hidden="true">♪</div>'}<div class="ctl"><button class="tp" aria-label="Écouter ${esc(m.titre)}"><span class="play">${IPL}</span></button><div class="ti"><b>${esc(m.titre)}</b>${m.cat||m.desc?`<span>${esc([m.cat,m.desc].filter(Boolean).join(' · '))}</span>`:''}</div></div><div class="tbar"><input type="range" min="0" max="1000" value="0" disabled aria-label="Position dans ${esc(m.titre)}"><span class="tt">0:00</span></div>${m.lien?`<a class="tl" href="${esc(m.lien)}" target="_blank" rel="noopener">Écouter en entier ↗</a>`:''}</article>`).join('');
 }
 const rowOf=i=>$('#list-musique .trk[data-i="'+i+'"]');
 async function soundOf(m){
