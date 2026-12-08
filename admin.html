@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Lewils Khaled</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f1ede6;--ink:#161513;--mute:#6d675e;--line:#d8d1c5;--acc:#d9442b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.5 'Archivo',system-ui,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:0 1.2rem}
+.cap{font:600 .72rem/1.2 'Archivo';letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.disp{font-weight:800;font-stretch:68%;text-transform:uppercase;line-height:.95}
+.disp em{font-style:normal;color:var(--acc)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+.brand{font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:1.2rem}.brand i{color:var(--acc);font-style:normal}
+label{display:block;font:600 .72rem 'Archivo';letter-spacing:.1em;text-transform:uppercase;margin:1rem 0 .35rem}
+input,select{width:100%;padding:.7rem .8rem;border:1px solid var(--ink);background:#fff;font:inherit;border-radius:0}
+input[type=file]{padding:.55rem}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.85rem 1.4rem;font:700 .8rem 'Archivo';letter-spacing:.12em;text-transform:uppercase;cursor:pointer;margin-top:1.4rem}
+.btn:hover{background:var(--acc)}.btn:disabled{opacity:.5;cursor:wait}
+.link{background:none;border:0;font:600 .72rem 'Archivo';letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-decoration:underline;color:var(--ink)}
+#login{max-width:380px;margin:12vh auto;padding:0 1.2rem}
+#login h1{font-size:3.4rem;margin:.6rem 0 1rem}
+.err{color:var(--acc);font-weight:600;margin-top:.8rem;min-height:1.4em}
+.tabs{display:flex;gap:2rem;border-bottom:1px solid var(--ink);margin:2rem 0 0}
+.tab{background:none;border:0;font:800 1.7rem/1 'Archivo';font-stretch:68%;text-transform:uppercase;padding:.3rem 0 .8rem;color:#a39c8f;cursor:pointer;position:relative}
+.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--acc)}
+.cols{display:grid;gap:2rem;margin:1.8rem 0 4rem}
+@media(min-width:820px){.cols{grid-template-columns:320px 1fr;gap:3rem}}
+form{border:1px solid var(--ink);padding:0 1.2rem 1.4rem;align-self:start;background:#faf8f4}
+form h2{font-size:1.6rem;margin-top:1.1rem}
+.hint{font-size:.8rem;color:var(--mute);margin-top:.3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem;align-content:start}
+.it{border:1px solid var(--line);background:#fff}
+.it .th{aspect-ratio:3/4;background:#e2dcd0 center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:.8rem;text-align:center;padding:.5rem}
+.it.v .th{aspect-ratio:16/9}
+.it div.t{padding:.6rem .7rem;font-size:.85rem;line-height:1.3}
+.it div.t b{display:block}
+.it .link{color:var(--acc);padding:0 .7rem .7rem}
+.toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:.8rem 1.2rem;font-weight:600;z-index:9}
+.toast.bad{background:var(--acc)}
+.empty{color:var(--mute);padding:1rem 0}
+</style>
+</head>
+<body>
+
+<!-- connexion -->
+<section id="login">
+  <p class="cap">Espace privé</p>
+  <h1 class="disp">Admin<em>.</em></h1>
+  <form id="lf" style="border:0;padding:0;background:none">
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Se connecter</button>
+    <p class="err" id="lerr" role="alert"></p>
+  </form>
+</section>
+
+<!-- espace admin -->
+<div id="app" hidden>
+<header><div class="wrap">
+  <span class="brand">LK<i>.</i> <span class="cap">Admin</span></span>
+  <span><a class="link" href="index.html" target="_blank" style="margin-right:1.2rem">Voir le site ↗</a><button class="link" id="out">Déconnexion</button></span>
+</div></header>
+
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-affiches" aria-selected="true">Affiches</button>
+    <button class="tab" role="tab" id="t-montages" aria-selected="false">Montages</button>
+  </div>
+
+  <!-- AFFICHES -->
+  <div class="cols" id="c-affiches">
+    <form id="fa">
+      <h2 class="disp">Nouvelle affiche</h2>
+      <label for="a-img">Image</label><input id="a-img" name="img" type="file" accept="image/*" required>
+      <p class="hint">JPG, PNG, WebP. Redimensionnée automatiquement.</p>
+      <label for="a-titre">Titre</label><input id="a-titre" name="titre" required maxlength="80">
+      <label for="a-cat">Catégorie</label><input id="a-cat" name="cat" maxlength="40" placeholder="Événement, Musique…" list="cats">
+      <datalist id="cats"></datalist>
+      <label for="a-lien">Lien du post (facultatif)</label><input id="a-lien" name="lien" type="url" placeholder="https://…">
+      <button class="btn" type="submit">Publier</button>
+    </form>
+    <div class="grid" id="g-affiches"></div>
+  </div>
+
+  <!-- MONTAGES -->
+  <div class="cols" id="c-montages" hidden>
+    <form id="fm">
+      <h2 class="disp">Nouveau montage</h2>
+      <label for="m-titre">Titre</label><input id="m-titre" name="titre" required maxlength="80">
+      <label for="m-type">Type</label>
+      <select id="m-type" name="type"><option value="youtube">YouTube</option><option value="lien">Lien (Instagram, TikTok…)</option><option value="src">Fichier vidéo (URL directe)</option></select>
+      <label for="m-val">Lien ou ID de la vidéo</label><input id="m-val" name="val" required>
+      <label for="m-ratio">Format</label>
+      <select id="m-ratio" name="ratio"><option value="9/16">Vertical (reel)</option><option value="16/9">Horizontal</option></select>
+      <label for="m-outils">Outils (facultatif)</label><input id="m-outils" name="outils" maxlength="40" placeholder="CapCut, Premiere Pro…">
+      <label for="m-poster">Image de couverture (facultatif)</label><input id="m-poster" name="poster" type="file" accept="image/*">
+      <button class="btn" type="submit">Publier</button>
+    </form>
+    <div class="grid" id="g-montages"></div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,doc,getDocs,query,orderBy,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {firebase:cfg,owner:OWNER}=window.LK;
+const auth=getAuth(initializeApp(cfg)), db=getFirestore();
+let tab='affiches';
+
+function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast'+(bad?' bad':'');e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500);}
+
+/* connexion : seul le compte OWNER est accepté (les règles Firestore le vérifient aussi côté serveur) */
+onAuthStateChanged(auth,u=>{
+  const ok=!!u&&u.email===OWNER;
+  if(u&&!ok){signOut(auth);$('#lerr').textContent='Ce compte n’a pas accès.';}
+  $('#login').hidden=ok;$('#app').hidden=!ok;
+  if(ok)render();
+});
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';
+  try{await signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);}
+  catch(_){$('#lerr').textContent='Email ou mot de passe incorrect.';}};
+$('#out').onclick=()=>signOut(auth);
+
+/* onglets */
+['affiches','montages'].forEach(n=>$('#t-'+n).onclick=()=>{tab=n;
+  ['affiches','montages'].forEach(k=>{$('#t-'+k).setAttribute('aria-selected',k===n);$('#c-'+k).hidden=k!==n;});render();});
+
+/* réduit l'image (le site est ainsi rapide, même en 4G) */
+async function shrink(file,steps,limit){
+  const bmp=await createImageBitmap(file);let out;
+  for(const [m,q] of steps){
+    const k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+    c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+    out=c.toDataURL('image/jpeg',q);if(!limit||out.length<limit)break;
+  }
+  return out;
+}
+const busy=(f,b)=>f.querySelector('.btn').disabled=b;
+
+/* publier une affiche */
+$('#fa').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.img.files[0];if(!file)return;busy(f,true);
+  try{
+    const full=await shrink(file,[[1800,.86],[1600,.78],[1400,.7],[1200,.62]],990000);
+    const thumb=await shrink(file,[[640,.75]]);
+    const ref=doc(collection(db,'affiches')),b=writeBatch(db);
+    b.set(ref,{titre:f.titre.value.trim(),cat:f.cat.value.trim(),lien:f.lien.value.trim(),thumb,createdAt:serverTimestamp()});
+    b.set(doc(db,'images',ref.id),{data:full});
+    await b.commit();f.reset();toast('Publié — visible sur le site.');render();
+  }catch(err){console.error(err);toast('Échec : '+(err.code||err.message),true);}
+  busy(f,false);};
+
+/* publier un montage */
+$('#fm').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true);
+  try{
+    let v=f.val.value.trim();const t=f.type.value;
+    if(t==='youtube'){const m=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);if(m)v=m[1];}
+    const d={titre:f.titre.value.trim(),ratio:f.ratio.value,outils:f.outils.value.trim(),[t]:v,createdAt:serverTimestamp()};
+    if(f.poster.files[0])d.poster=await shrink(f.poster.files[0],[[700,.75]]);
+    await writeBatch(db).set(doc(collection(db,'montages')),d).commit();
+    f.reset();toast('Publié — visible sur le site.');render();
+  }catch(err){console.error(err);toast('Échec : '+(err.code||err.message),true);}
+  busy(f,false);};
+
+/* listes + suppression */
+async function render(){
+  const g=$('#g-'+tab);g.innerHTML='<p class="empty">Chargement…</p>';
+  try{
+    const snap=await getDocs(query(collection(db,tab),orderBy('createdAt','desc')));
+    if(snap.empty){g.innerHTML='<p class="empty">Rien pour l’instant. Ajoute ton premier élément.</p>';return;}
+    const rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));
+    g.innerHTML=rows.map(r=>`<div class="it ${tab==='montages'?'v':''}"><div class="th" style="${(r.thumb||r.poster)?`background-image:url('${esc(r.thumb||r.poster)}')`:''}">${(r.thumb||r.poster)?'':'Vidéo'}</div><div class="t"><b>${esc(r.titre)}</b>${esc(r.cat||r.outils||'')}</div><button class="link" data-id="${esc(r.id)}">Supprimer</button></div>`).join('');
+    if(tab==='affiches')$('#cats').innerHTML=[...new Set(rows.map(r=>r.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+    g.onclick=async ev=>{const b=ev.target.closest('button[data-id]');if(!b||!confirm('Supprimer définitivement ?'))return;
+      const x=writeBatch(db);x.delete(doc(db,tab,b.dataset.id));if(tab==='affiches')x.delete(doc(db,'images',b.dataset.id));
+      try{await x.commit();toast('Supprimé.');render();}catch(err){toast('Échec : '+(err.code||err.message),true);}};
+  }catch(err){console.error(err);g.innerHTML='<p class="empty">Impossible de charger ('+esc(err.code||err.message)+').</p>';}
+}
+</script>
+</body>
+</html>
