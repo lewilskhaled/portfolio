@@ -183,8 +183,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .tl:hover{color:var(--acc)}
 /* fond de l'onglet musique */
 .gal.mus{--ink:#f6efe6;--paper:#1a0630;--mute:rgba(246,239,230,.75);--line:rgba(246,239,230,.28);color:var(--ink);background:linear-gradient(rgba(16,4,30,.34),rgba(16,4,30,.5)),url(musique-bg.jpg) center/cover no-repeat #120420}
-.gal.mus .tab:not([aria-selected=true]){color:rgba(246,239,230,.55)}
-.gal.mus .tab:hover{color:#fff}
+.gal.aff{--ink:#f6efe6;--paper:#2a0606;--acc:#f2c14e;--mute:rgba(246,239,230,.78);--line:rgba(246,239,230,.28);color:var(--ink);background:linear-gradient(rgba(20,2,2,.22),rgba(20,2,2,.42)),url(affiches-bg.jpg) center/cover no-repeat #3a0808}
+.gal.mus .tab:not([aria-selected=true]),.gal.aff .tab:not([aria-selected=true]){color:rgba(246,239,230,.55)}
+.gal.mus .tab:hover,.gal.aff .tab:hover{color:#fff}
+.gal.aff .work figcaption,.gal.aff .work figcaption b,.gal.aff .work figcaption span{text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .gal.mus .tp .play,.gal.mus .tp:hover .play,.gal.mus .trk.pl .play{background:#fff}
 .gal.mus .tp .play path,.gal.mus .tp .play rect{fill:#1a0630}
 .gal.mus .tp:hover .play path,.gal.mus .trk.pl .play path,.gal.mus .tp:hover .play rect,.gal.mus .trk.pl .play rect{fill:#5a14b0}
@@ -502,7 +504,7 @@ let ribR;addEventListener('resize',()=>{clearTimeout(ribR);ribR=setTimeout(()=>r
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ribbon(ribT,true));
 function setTab(t,scroll){
   tab=t;ribbon(t);
-  $('#travaux').classList.toggle('mus',t==='musique');
+  $('#travaux').classList.toggle('mus',t==='musique');$('#travaux').classList.toggle('aff',t==='affiches');
   TABS.forEach(n=>{$('#t-'+n).setAttribute('aria-selected',n===t);$('#p-'+n).hidden=n!==t;});
   if(t==='affiches'){au.pause();drawChips();drawPosters();}else if(t==='montages'){au.pause();drawVideos();}else drawMusic();
   if(scroll)$('#travaux').scrollIntoView();
