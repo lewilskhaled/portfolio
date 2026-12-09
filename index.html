@@ -182,7 +182,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .tl{display:inline-block;margin-top:.6rem;font:600 .72rem 'Archivo';letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
 .tl:hover{color:var(--acc)}
 /* fond de l'onglet musique */
-#p-musique{margin-top:1.4rem;padding:clamp(1.1rem,3vw,2rem);border-radius:14px;color:#f6efe6;background:linear-gradient(rgba(16,4,30,.34),rgba(16,4,30,.5)),url(musique-bg.jpg) center/cover no-repeat #120420;box-shadow:0 24px 50px -30px rgba(18,4,32,.8)}
+.gal.mus{--ink:#f6efe6;--paper:#1a0630;--mute:rgba(246,239,230,.75);--line:rgba(246,239,230,.28);color:var(--ink);background:linear-gradient(rgba(16,4,30,.34),rgba(16,4,30,.5)),url(musique-bg.jpg) center/cover no-repeat #120420}
+.gal.mus .tab:not([aria-selected=true]){color:rgba(246,239,230,.55)}
+.gal.mus .tab:hover{color:#fff}
+#p-musique{margin-top:0}
 #p-musique .ti b{color:#fff}
 #p-musique .ti b,#p-musique .ti>span,#p-musique .tt,#p-musique .tl{text-shadow:0 1px 8px rgba(0,0,0,.65)}
 #p-musique .ti>span,#p-musique .tt{color:rgba(246,239,230,.75)}
@@ -496,6 +499,7 @@ let ribR;addEventListener('resize',()=>{clearTimeout(ribR);ribR=setTimeout(()=>r
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ribbon(ribT,true));
 function setTab(t,scroll){
   tab=t;ribbon(t);
+  $('#travaux').classList.toggle('mus',t==='musique');
   TABS.forEach(n=>{$('#t-'+n).setAttribute('aria-selected',n===t);$('#p-'+n).hidden=n!==t;});
   if(t==='affiches'){au.pause();drawChips();drawPosters();}else if(t==='montages'){au.pause();drawVideos();}else drawMusic();
   if(scroll)$('#travaux').scrollIntoView();
