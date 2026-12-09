@@ -475,7 +475,7 @@ async function loadRemote(){
 }
 
 /* lecteur de musique : un seul morceau à la fois, le son se charge au clic */
-const au=new Audio();au.preload='none';let cur=-1;
+const au=new Audio();au.preload='auto';let cur=-1;
 const mmss=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 const IPL='<svg class="i-pl" viewBox="0 0 18 20"><path d="M0 0v20l18-10z" fill="#161513"/></svg><svg class="i-pa" width="16" height="18" viewBox="0 0 16 18"><rect x="1" width="5" height="18" fill="#161513"/><rect x="10" width="5" height="18" fill="#161513"/></svg>';
 const colCache={};
@@ -503,16 +503,26 @@ async function musicBg(m){
   if(bg.classList.contains('on')){bg.classList.remove('on');mbgT=setTimeout(swap,350);}else swap();
 }
 function drawMusic(){
-  musicBg(null);au.pause();cur=-1;const el=$('#list-musique');
+  musicBg(null);au.pause();cur=-1;const el=$('#list-musique');setTimeout(warmFirst,300);
   if(!MUSIQUES.length){el.innerHTML='<div class="empty"><b>Bientôt</b>Mes créations musicales arrivent ici.</div>';return;}
   el.innerHTML=MUSIQUES.map((m,i)=>`<article class="trk" style="--k:${i}" data-i="${i}">${m.cover?`<img class="cv" src="${esc(m.cover)}" alt="Pochette — ${esc(m.titre)}" ${i<8?'':'loading="lazy"'} decoding="async">`:'<div class="cv nc" aria-hidden="true">♪</div>'}<div class="ctl"><button class="tp" aria-label="Écouter ${esc(m.titre)}"><span class="play">${IPL}</span></button><div class="ti"><b>${esc(m.titre)}</b>${m.cat||m.desc?`<span>${esc([m.cat,m.desc].filter(Boolean).join(' · '))}</span>`:''}</div></div><div class="tbar"><input type="range" min="0" max="1000" value="0" disabled aria-label="Position dans ${esc(m.titre)}"><span class="tt">0:00</span></div>${m.lien?`<a class="tl" href="${esc(m.lien)}" target="_blank" rel="noopener">Écouter en entier ↗</a>`:''}</article>`).join('');
 }
 const rowOf=i=>$('#list-musique .trk[data-i="'+i+'"]');
-async function soundOf(m){
-  if(m.url)return m.url;if(m.src)return m.src;
-  const r=await fetch(REST+'/audios/'+m.id+'?key='+KEY),d=await r.json(),v=S(d.fields&&d.fields.data);if(!v)throw new Error('vide');
-  return m.url=URL.createObjectURL(await (await fetch(v)).blob());
+/* le son est préchargé à l'avance : les premiers morceaux à l'ouverture de l'onglet, les autres dès qu'on les touche */
+function soundOf(m){
+  if(m.url)return Promise.resolve(m.url);if(m.src)return Promise.resolve(m.src);
+  if(m.pp)return m.pp;
+  return m.pp=(async()=>{
+    const r=await fetch(REST+'/audios/'+m.id+'?key='+KEY),d=await r.json(),v=S(d.fields&&d.fields.data);if(!v)throw new Error('vide');
+    return m.url=URL.createObjectURL(await (await fetch(v)).blob());
+  })().catch(e=>{m.pp=null;throw e;});
 }
+function warm(m){if(m)soundOf(m).catch(()=>{});}
+function warmFirst(){
+  if(navigator.connection&&navigator.connection.saveData)return;
+  (async()=>{for(const m of MUSIQUES.slice(0,3)){try{await soundOf(m);}catch(e){}}})();
+}
+['pointerdown','touchstart','mouseover'].forEach(ev=>$('#list-musique').addEventListener(ev,e=>{const t=e.target.closest&&e.target.closest('.trk');if(t)warm(MUSIQUES[+t.dataset.i]);},{passive:true}));
 $('#list-musique').addEventListener('click',async e=>{
   const b=e.target.closest('.tp');if(!b)return;const row=b.closest('.trk'),i=+row.dataset.i;
   if(cur===i){au.paused?au.play():au.pause();return;}
