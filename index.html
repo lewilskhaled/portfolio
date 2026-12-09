@@ -193,7 +193,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .gal.mus #mbg{display:block}
 #mbg.on{opacity:1}
 #mbg i{position:absolute;inset:0;display:block}
-#mbg .mi{background:center/cover no-repeat;opacity:.75;filter:blur(2px) saturate(1.15);transform:scale(1.06)}
+#mbg .mi{background:center/cover no-repeat;opacity:1;filter:blur(1px) saturate(1.2);transform:scale(1.04)}
 #mbg .mg{background:var(--mg,transparent)}
 .gal.aff .work figcaption,.gal.aff .work figcaption b,.gal.aff .work figcaption span{text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .gal.mus .tp .play,.gal.mus .tp:hover .play,.gal.mus .trk.pl .play{background:#fff}
@@ -488,7 +488,7 @@ async function musicBg(m){
   const bg=$('#mbg');if(!bg)return;clearTimeout(mbgT);
   if(!m||!m.cover){bg.classList.remove('on');return;}
   const c=await domColor(m.cover),[r,g,b]=c,k=v=>Math.round(v*.22);
-  const gr=`linear-gradient(180deg,rgba(${r},${g},${b},.55) 0%,rgba(${r},${g},${b},.78) 45%,rgba(${k(r)},${k(g)},${k(b)},.95) 100%)`;
+  const gr=`linear-gradient(180deg,rgba(${r},${g},${b},.4) 0%,rgba(${r},${g},${b},.62) 45%,rgba(${k(r)},${k(g)},${k(b)},.95) 100%)`;
   const swap=()=>{bg.querySelector('.mi').style.backgroundImage='url("'+m.cover.replace(/"/g,'%22')+'")';bg.style.setProperty('--mg',gr);bg.classList.add('on');};
   if(bg.classList.contains('on')){bg.classList.remove('on');mbgT=setTimeout(swap,350);}else swap();
 }
