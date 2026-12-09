@@ -87,9 +87,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .js .rv.in{opacity:1;transform:none}
 /* bandeau défilant */
 .tickwrap{overflow:hidden;padding:1.4rem 0;margin-top:clamp(1rem,4vw,2.5rem)}
-.ticker{--g:linear-gradient(100deg,rgba(62,8,6,.86),rgba(186,32,22,.84) 55%,rgba(232,84,36,.8));position:relative;isolation:isolate;background:var(--g);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.28);transform:rotate(-1.4deg);width:104%;margin-left:-2%;overflow:hidden;padding:.8rem 0;box-shadow:0 14px 30px -18px rgba(0,0,0,.45)}
-.ticker[data-th=montages]{--g:linear-gradient(100deg,rgba(5,42,20,.88),rgba(14,104,44,.85) 55%,rgba(26,134,60,.82))}
-.ticker[data-th=musique]{--g:linear-gradient(100deg,rgba(44,6,92,.88),rgba(88,16,166,.86) 55%,rgba(104,26,184,.84))}
+.ticker{--g:#4d0b09;position:relative;isolation:isolate;background:var(--g);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.28);transform:rotate(-1.4deg);width:104%;margin-left:-2%;overflow:hidden;padding:.8rem 0;box-shadow:0 14px 30px -18px rgba(0,0,0,.45)}
+.ticker[data-th=montages]{--g:#0a3a1c}
+.ticker[data-th=musique]{--g:#3a0870}
 .ticker.sw{animation:ribin .6s ease both}
 @keyframes ribin{from{opacity:.25;transform:rotate(-1.4deg) translateY(8px)}to{opacity:1;transform:rotate(-1.4deg)}}
 .ticker::before,.ticker::after{content:'';position:absolute;inset:-12px 0;z-index:-1;pointer-events:none;filter:blur(9px);background-repeat:repeat-x}
@@ -97,7 +97,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .ticker::after{--cw:1300px;background-size:1300px 100%;opacity:.7;animation:cloud 62s linear infinite reverse;background-image:radial-gradient(ellipse 150px 40px at 140px 50px,rgba(255,255,255,.4),transparent 70%),radial-gradient(ellipse 110px 32px at 420px 22px,rgba(255,255,255,.45),transparent 70%),radial-gradient(ellipse 190px 48px at 700px 56px,rgba(255,255,255,.35),transparent 70%),radial-gradient(ellipse 120px 34px at 980px 28px,rgba(255,255,255,.42),transparent 70%),radial-gradient(ellipse 160px 42px at 1180px 58px,rgba(255,255,255,.35),transparent 70%)}
 @keyframes cloud{to{background-position-x:calc(-1*var(--cw))}}
 .tk{position:relative}
-@media(max-width:600px){.ticker{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}}
+
 .tk{display:flex;width:max-content;animation:tick 32s linear infinite}
 .ticker:hover .tk{animation-play-state:paused}
 .tk span{display:flex;align-items:center;gap:1.7rem;padding-right:1.7rem;font-weight:800;font-stretch:68%;text-transform:uppercase;font-size:clamp(1.5rem,4.6vw,2.6rem);line-height:1;white-space:nowrap}
