@@ -11,6 +11,7 @@
 <meta property="og:description" content="Designer graphique et monteur vidéo. Affiches, reels et montages.">
 <meta property="og:image" content="portfolio-affiche.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23161513'/%3E%3Ctext x='32' y='45' font-family='Arial Black,sans-serif' font-size='34' font-weight='900' text-anchor='middle' fill='%23f1ede6'%3ELK%3C/text%3E%3Crect x='46' y='46' width='8' height='8' fill='%23d9442b'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="photo.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -183,7 +184,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .tl:hover{color:var(--acc)}
 /* fond de l'onglet musique */
 .gal.mus{--ink:#f6efe6;--paper:#1a0630;--mute:rgba(246,239,230,.75);--line:rgba(246,239,230,.28);color:var(--ink);background:linear-gradient(rgba(16,4,30,.34),rgba(16,4,30,.5)),url(musique-bg.jpg) center/cover no-repeat #120420}
-.gal.aff{--ink:#f6efe6;--paper:#2a0606;--acc:#f2c14e;--mute:rgba(246,239,230,.78);--line:rgba(246,239,230,.28);color:var(--ink);background:linear-gradient(rgba(20,2,2,.22),rgba(20,2,2,.42)),url(affiches-bg.jpg) center/cover no-repeat #3a0808}
+.gal.aff{--ink:#f6efe6;--paper:#2a0606;--acc:#f2c14e;--mute:rgba(246,239,230,.78);--line:rgba(246,239,230,.28);color:var(--ink);background:linear-gradient(rgba(20,2,2,.22),rgba(20,2,2,.42)),url(affiches-bg-m.jpg) center/cover no-repeat #3a0808}
+@media(min-width:900px){.gal.aff{background-image:linear-gradient(rgba(20,2,2,.22),rgba(20,2,2,.42)),url(affiches-bg.jpg)}}
 .gal.mus .tab:not([aria-selected=true]),.gal.aff .tab:not([aria-selected=true]){color:rgba(246,239,230,.55)}
 .gal.mus .tab:hover,.gal.aff .tab:hover{color:#fff}
 /* pochette du morceau en cours en arrière-plan, avec dégradé de sa couleur */
@@ -265,7 +267,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 <main id="top">
 <!-- ===== PRÉSENTATION : modifie les textes marqués ✏️ ===== -->
 <section class="intro" aria-labelledby="nom">
-  <video class="bg" autoplay muted loop playsinline preload="auto" poster="hero-poster.jpg" aria-hidden="true" tabindex="-1"><source src="hero.mp4" type="video/mp4"></video>
+  <video class="bg" muted loop playsinline preload="none" poster="hero-poster.jpg" aria-hidden="true" tabindex="-1"><source src="hero.mp4" type="video/mp4"></video>
   <div class="wrap">
     <div class="txt">
       <p class="cap fu">Portfolio</p>
@@ -274,13 +276,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
       <p class="bio fu" style="--d:.7s"><strong>Créateur Digital | Graphiste, Monteur Vidéo &amp; Compositeur</strong><br>Formé en Création Digitale à Pigier Bénin, j'allie sens esthétique et maîtrise technique pour donner vie à des identités visuelles fortes et des contenus multimédias percutants. Spécialisé dans le design graphique (logos, affiches, mises en page éditoriales) et le montage vidéo dynamique, je maîtrise l'ensemble de la chaîne de production grâce à la suite Adobe (Photoshop, Illustrator, InDesign, Premiere Pro) ainsi que CapCut. Passionné également par la création musicale, j'intègre une dimension sonore unique et sur mesure à mes projets audiovisuels.</p>
       <div class="cta fu" style="--d:.9s"><a href="#travaux">Voir mes travaux</a><a href="#contact">Me contacter</a></div>
     </div>
-    <figure class="pic fu" style="--d:.4s;margin:0"><img src="photo.webp" width="1200" height="800" alt="Portrait de Lewils Khaled" onerror="this.outerHTML='<div class=&quot;np&quot; aria-hidden=&quot;true&quot;>LK.</div>'"></figure>
+    <figure class="pic fu" style="--d:.1s;margin:0"><img src="photo.webp" width="1200" height="800" fetchpriority="high" decoding="async" alt="Portrait de Lewils Khaled" onerror="this.outerHTML='<div class=&quot;np&quot; aria-hidden=&quot;true&quot;>LK.</div>'"></figure>
   </div>
 </section>
 
 <section class="hero"><div class="wrap">
   <p class="cap fu">Lewils Khaled — Designer graphique &amp; monteur vidéo</p>
-  <div class="knock"><h2 class="disp" aria-label="Affiches et montages vidéo"><span class="ln"><span style="--n:0">Affiches</span></span><span class="ln"><span style="--n:1">&amp; montages</span></span><span class="ln"><span style="--n:2">vidéo<em>.</em></span></span></h2><video autoplay muted loop playsinline preload="auto" poster="hero-poster.jpg" aria-hidden="true" tabindex="-1"><source src="hero.mp4" type="video/mp4"></video></div>
+  <div class="knock"><h2 class="disp" aria-label="Affiches et montages vidéo"><span class="ln"><span style="--n:0">Affiches</span></span><span class="ln"><span style="--n:1">&amp; montages</span></span><span class="ln"><span style="--n:2">vidéo<em>.</em></span></span></h2><video muted loop playsinline preload="none" poster="hero-poster.jpg" aria-hidden="true" tabindex="-1"><source src="hero.mp4" type="video/mp4"></video></div>
   <p class="lead fu" style="--d:.7s">Je dessine des affiches, je monte des vidéos et je compose de la musique. Voici ce que j'ai fait : choisis une rubrique pour tout voir.</p>
   <div class="index fu" style="--d:.9s">
     <a href="#affiches"><span class="cap">01</span><b>Affiches</b><span class="cap" id="cnt-affiches"></span></a>
@@ -378,8 +380,16 @@ const PLAY='<span class="play"><svg viewBox="0 0 18 20"><path d="M0 0v20l18-10z"
 let tab='affiches', cat='Tous', view=null;
 const TABS=['affiches','montages','musique'];
 
-/* vidéo de fond : à l'arrêt si l'appareil demande moins d'animations */
-document.querySelectorAll('.intro .bg,.knock video').forEach(v=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.removeAttribute('autoplay');v.pause();}else if(v.play)v.play().catch(()=>{});});
+/* vidéos de fond : elles démarrent APRÈS la photo, pour que la photo s'affiche vite */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const go=v=>{if(v.dataset.go)return;v.dataset.go=1;v.preload='auto';const p=v.play&&v.play();if(p&&p.catch)p.catch(()=>{});};
+  const bg=document.querySelector('.intro .bg'),kn=document.querySelector('.knock video'),img=document.querySelector('.intro .pic img');
+  const startBg=()=>{if(bg)go(bg);};
+  if(!img||(img.complete&&img.naturalWidth))setTimeout(startBg,200);
+  else{img.addEventListener('load',()=>setTimeout(startBg,200),{once:true});img.addEventListener('error',startBg,{once:true});setTimeout(startBg,5000);}
+  if(kn){if('IntersectionObserver' in window){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){go(kn);io.disconnect();}},{rootMargin:'400px'});io.observe(kn);}else go(kn);}
+})();
 
 /* compteurs */
 function counts(){
