@@ -186,6 +186,15 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .gal.aff{--ink:#f6efe6;--paper:#2a0606;--acc:#f2c14e;--mute:rgba(246,239,230,.78);--line:rgba(246,239,230,.28);color:var(--ink);background:linear-gradient(rgba(20,2,2,.22),rgba(20,2,2,.42)),url(affiches-bg.jpg) center/cover no-repeat #3a0808}
 .gal.mus .tab:not([aria-selected=true]),.gal.aff .tab:not([aria-selected=true]){color:rgba(246,239,230,.55)}
 .gal.mus .tab:hover,.gal.aff .tab:hover{color:#fff}
+/* pochette du morceau en cours en arrière-plan, avec dégradé de sa couleur */
+.gal{position:relative;isolation:isolate}
+.gal>.wrap{position:relative;z-index:1}
+#mbg{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .7s ease;display:none}
+.gal.mus #mbg{display:block}
+#mbg.on{opacity:1}
+#mbg i{position:absolute;inset:0;display:block}
+#mbg .mi{background:center/cover no-repeat;opacity:.75;filter:blur(2px) saturate(1.15);transform:scale(1.06)}
+#mbg .mg{background:var(--mg,transparent)}
 .gal.aff .work figcaption,.gal.aff .work figcaption b,.gal.aff .work figcaption span{text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .gal.mus .tp .play,.gal.mus .tp:hover .play,.gal.mus .trk.pl .play{background:#fff}
 .gal.mus .tp .play path,.gal.mus .tp .play rect{fill:#1a0630}
@@ -282,7 +291,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 <div class="tickwrap" aria-hidden="true"><div class="ticker"><div class="tk"><span><b>Affiches</b><i></i><b>Montages vidéo</b><i></i><b>Musique</b><i></i><b>Reels</b><i></i><b>Posters</b><i></i><b>Design graphique</b><i></i></span><span><b>Affiches</b><i></i><b>Montages vidéo</b><i></i><b>Musique</b><i></i><b>Reels</b><i></i><b>Posters</b><i></i><b>Design graphique</b><i></i></span><span><b>Affiches</b><i></i><b>Montages vidéo</b><i></i><b>Musique</b><i></i><b>Reels</b><i></i><b>Posters</b><i></i><b>Design graphique</b><i></i></span><span><b>Affiches</b><i></i><b>Montages vidéo</b><i></i><b>Musique</b><i></i><b>Reels</b><i></i><b>Posters</b><i></i><b>Design graphique</b><i></i></span></div></div></div>
 
-<section class="gal" id="travaux"><div class="wrap">
+<section class="gal" id="travaux"><div id="mbg" aria-hidden="true"><i class="mi"></i><i class="mg"></i></div><div class="wrap">
   <div class="tabs rv" role="tablist" aria-label="Mes travaux">
     <button class="tab" role="tab" id="t-affiches" aria-controls="p-affiches" aria-selected="true">Affiches<sup id="tc-affiches"></sup></button>
     <button class="tab" role="tab" id="t-montages" aria-controls="p-montages" aria-selected="false">Montages<sup id="tc-montages"></sup></button>
@@ -459,8 +468,32 @@ async function loadRemote(){
 const au=new Audio();au.preload='none';let cur=-1;
 const mmss=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 const IPL='<svg class="i-pl" viewBox="0 0 18 20"><path d="M0 0v20l18-10z" fill="#161513"/></svg><svg class="i-pa" width="16" height="18" viewBox="0 0 16 18"><rect x="1" width="5" height="18" fill="#161513"/><rect x="10" width="5" height="18" fill="#161513"/></svg>';
+const colCache={};
+function domColor(src){
+  if(colCache[src])return Promise.resolve(colCache[src]);
+  return new Promise(res=>{
+    const def=[70,24,120],im=new Image();
+    im.onload=()=>{try{
+      const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);
+      const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,w=0;
+      for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B),sat=(mx-mn)/(mx||1),wt=.12+sat*sat*(mx/255+.2);r+=R*wt;g+=G*wt;b+=B*wt;w+=wt;}
+      let c3=[r/w,g/w,b/w];const L=.2126*c3[0]+.7152*c3[1]+.0722*c3[2];if(L>125)c3=c3.map(v=>v*125/L);
+      res(colCache[src]=c3.map(Math.round));
+    }catch(e){res(def);}};
+    im.onerror=()=>res(def);im.src=src;
+  });
+}
+let mbgT;
+async function musicBg(m){
+  const bg=$('#mbg');if(!bg)return;clearTimeout(mbgT);
+  if(!m||!m.cover){bg.classList.remove('on');return;}
+  const c=await domColor(m.cover),[r,g,b]=c,k=v=>Math.round(v*.22);
+  const gr=`linear-gradient(180deg,rgba(${r},${g},${b},.55) 0%,rgba(${r},${g},${b},.78) 45%,rgba(${k(r)},${k(g)},${k(b)},.95) 100%)`;
+  const swap=()=>{bg.querySelector('.mi').style.backgroundImage='url("'+m.cover.replace(/"/g,'%22')+'")';bg.style.setProperty('--mg',gr);bg.classList.add('on');};
+  if(bg.classList.contains('on')){bg.classList.remove('on');mbgT=setTimeout(swap,350);}else swap();
+}
 function drawMusic(){
-  au.pause();cur=-1;const el=$('#list-musique');
+  musicBg(null);au.pause();cur=-1;const el=$('#list-musique');
   if(!MUSIQUES.length){el.innerHTML='<div class="empty"><b>Bientôt</b>Mes créations musicales arrivent ici.</div>';return;}
   el.innerHTML=MUSIQUES.map((m,i)=>`<article class="trk" style="--k:${i}" data-i="${i}">${m.cover?`<img class="cv" src="${esc(m.cover)}" alt="Pochette — ${esc(m.titre)}" ${i<8?'':'loading="lazy"'} decoding="async">`:'<div class="cv nc" aria-hidden="true">♪</div>'}<div class="ctl"><button class="tp" aria-label="Écouter ${esc(m.titre)}"><span class="play">${IPL}</span></button><div class="ti"><b>${esc(m.titre)}</b>${m.cat||m.desc?`<span>${esc([m.cat,m.desc].filter(Boolean).join(' · '))}</span>`:''}</div></div><div class="tbar"><input type="range" min="0" max="1000" value="0" disabled aria-label="Position dans ${esc(m.titre)}"><span class="tt">0:00</span></div>${m.lien?`<a class="tl" href="${esc(m.lien)}" target="_blank" rel="noopener">Écouter en entier ↗</a>`:''}</article>`).join('');
 }
@@ -474,7 +507,7 @@ $('#list-musique').addEventListener('click',async e=>{
   const b=e.target.closest('.tp');if(!b)return;const row=b.closest('.trk'),i=+row.dataset.i;
   if(cur===i){au.paused?au.play():au.pause();return;}
   if(cur>=0){const o=rowOf(cur);if(o){o.classList.remove('on','pl');const r=o.querySelector('input');r.value=0;r.disabled=true;o.querySelector('.tt').textContent='0:00';}}
-  au.pause();cur=i;row.classList.add('on');row.querySelector('.tt').textContent='…';
+  au.pause();cur=i;row.classList.add('on');row.querySelector('.tt').textContent='…';musicBg(MUSIQUES[i]);
   try{au.src=await soundOf(MUSIQUES[i]);if(cur!==i)return;await au.play();}
   catch(err){if(cur===i){row.classList.remove('on','pl');row.querySelector('.tt').textContent='Indisponible';cur=-1;}}
 });
