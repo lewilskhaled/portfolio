@@ -471,11 +471,21 @@ au.addEventListener('ended',()=>{const r=cur>=0&&rowOf(cur);if(r){r.classList.re
 
 /* onglets + navigation par #affiches / #montages / #musique */
 const RIB={affiches:'Affiches',montages:'Montage vidéo',musique:'Musique'};
-function ribbon(t){
-  const r=$('.ticker'),tk=$('.tk');if(!r||!tk||!RIB[t])return;
-  tk.innerHTML=('<span>'+('<b>'+RIB[t]+'</b><i></i>').repeat(6)+'</span>').repeat(4);
-  r.dataset.th=t;r.classList.remove('sw');void r.offsetWidth;r.classList.add('sw');
+let ribT='affiches';
+function ribbon(t,still){
+  const r=$('.ticker'),tk=$('.tk');if(!r||!tk||!RIB[t])return;ribT=t;
+  /* largeur juste nécessaire (2 moitiés identiques) : le texte ne se coupe plus, même sur iPhone */
+  const unit='<b>'+RIB[t]+'</b><i></i>';
+  tk.innerHTML='<span>'+unit+'</span>';
+  const uw=tk.firstElementChild.getBoundingClientRect().width||220;
+  const n=Math.max(2,Math.ceil(r.offsetWidth*1.15/uw)+1);
+  tk.innerHTML=('<span>'+unit.repeat(n)+'</span>').repeat(2);
+  tk.style.animationDuration=Math.max(8,tk.scrollWidth/2/70)+'s';
+  r.dataset.th=t;
+  if(!still){r.classList.remove('sw');void r.offsetWidth;r.classList.add('sw');}
 }
+let ribR;addEventListener('resize',()=>{clearTimeout(ribR);ribR=setTimeout(()=>ribbon(ribT,true),200);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ribbon(ribT,true));
 function setTab(t,scroll){
   tab=t;ribbon(t);
   TABS.forEach(n=>{$('#t-'+n).setAttribute('aria-selected',n===t);$('#p-'+n).hidden=n!==t;});
