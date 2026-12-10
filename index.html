@@ -505,7 +505,7 @@ async function musicBg(m){
 function drawMusic(){
   musicBg(null);au.pause();cur=-1;const el=$('#list-musique');setTimeout(warmFirst,300);
   if(!MUSIQUES.length){el.innerHTML='<div class="empty"><b>Bientôt</b>Mes créations musicales arrivent ici.</div>';return;}
-  el.innerHTML=MUSIQUES.map((m,i)=>`<article class="trk" style="--k:${i}" data-i="${i}">${m.cover?`<img class="cv" src="${esc(m.cover)}" alt="Pochette — ${esc(m.titre)}" ${i<8?'':'loading="lazy"'} decoding="async">`:'<div class="cv nc" aria-hidden="true">♪</div>'}<div class="ctl"><button class="tp" aria-label="Écouter ${esc(m.titre)}"><span class="play">${IPL}</span></button><div class="ti"><b>${esc(m.titre)}</b>${m.cat||m.desc?`<span>${esc([m.cat,m.desc].filter(Boolean).join(' · '))}</span>`:''}</div></div><div class="tbar"><input type="range" min="0" max="1000" value="0" disabled aria-label="Position dans ${esc(m.titre)}"><span class="tt">${m.time?mmss(m.time):'0:00'}</span></div>${m.lien?`<a class="tl" href="${esc(m.lien)}" target="_blank" rel="noopener">Écouter en entier ↗</a>`:''}</article>`).join('');
+  el.innerHTML=MUSIQUES.map((m,i)=>`<article class="trk" style="--k:${i}" data-i="${i}">${m.cover?`<img class="cv" src="${esc(m.cover)}" alt="Pochette — ${esc(m.titre)}" ${i<8?'':'loading="lazy"'} decoding="async">`:'<div class="cv nc" aria-hidden="true">♪</div>'}<div class="ctl"><button class="tp" aria-label="Écouter ${esc(m.titre)}"><span class="play">${IPL}</span></button><div class="ti"><b>${esc(m.titre)}</b>${m.cat||m.desc?`<span>${esc([m.cat,m.desc].filter(Boolean).join(' · '))}</span>`:''}</div></div><div class="tbar"><input type="range" min="0" max="1000" value="0" disabled aria-label="Position dans ${esc(m.titre)}"><span class="tt">${m.time?mmss(m.time):'–:––'}</span></div>${m.lien?`<a class="tl" href="${esc(m.lien)}" target="_blank" rel="noopener">Écouter en entier ↗</a>`:''}</article>`).join('');
 }
 const rowOf=i=>$('#list-musique .trk[data-i="'+i+'"]');
 /* le son est préchargé à l'avance : les premiers morceaux à l'ouverture de l'onglet, les autres dès qu'on les touche */
@@ -533,7 +533,7 @@ function warmFirst(){
 $('#list-musique').addEventListener('click',async e=>{
   const b=e.target.closest('.tp');if(!b)return;const row=b.closest('.trk'),i=+row.dataset.i;
   if(cur===i){au.paused?au.play():au.pause();return;}
-  if(cur>=0){const o=rowOf(cur);if(o){o.classList.remove('on','pl');const r=o.querySelector('input');r.value=0;r.disabled=true;o.querySelector('.tt').textContent=MUSIQUES[cur].time?mmss(MUSIQUES[cur].time):'0:00';}}
+  if(cur>=0){const o=rowOf(cur);if(o){o.classList.remove('on','pl');const r=o.querySelector('input');r.value=0;r.disabled=true;o.querySelector('.tt').textContent=MUSIQUES[cur].time?mmss(MUSIQUES[cur].time):'–:––';}}
   au.pause();cur=i;row.classList.add('on');row.querySelector('.tt').textContent='…';musicBg(MUSIQUES[i]);
   try{au.src=await soundOf(MUSIQUES[i]);if(cur!==i)return;await au.play();}
   catch(err){if(cur===i){row.classList.remove('on','pl');row.querySelector('.tt').textContent='Indisponible';cur=-1;}}
