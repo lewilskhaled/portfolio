@@ -148,7 +148,7 @@ form.editing{border-color:var(--acc);box-shadow:0 0 0 3px rgba(217,68,43,.18)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection,doc,getDocs,query,orderBy,serverTimestamp,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,collection,doc,getDocs,query,orderBy,serverTimestamp,writeBatch,deleteField,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -279,13 +279,34 @@ $('#fu').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.audio.fil
   }catch(err){console.error(err);toast('Échec : '+(err.code||err.message),true);}
   busy(f,false);};
 
+/* calcule la durée des anciens extraits (une seule fois) pour qu'elle s'affiche sur le site sans cliquer */
+const triedLen=new Set();let fixing=false;
+async function audioLen(dataUrl){
+  const blob=await (await fetch(dataUrl)).blob();
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await blob.arrayBuffer());ac.close();if(buf.duration>0)return buf.duration;}catch(_){}
+  return new Promise((ok,ko)=>{const a=new Audio(),u=URL.createObjectURL(blob);a.preload='metadata';a.onloadedmetadata=()=>{URL.revokeObjectURL(u);isFinite(a.duration)&&a.duration>0?ok(a.duration):ko();};a.onerror=ko;a.src=u;});
+}
+async function fixDurations(list){
+  fixing=true;let n=0;
+  for(const r of list){
+    triedLen.add(r.id);
+    try{
+      const sn=await getDoc(doc(db,'audios',r.id));if(!sn.exists())continue;
+      const len=Math.round(await audioLen(sn.data().data));
+      if(len>0){const b=writeBatch(db);b.update(doc(db,'musiques',r.id),{len});await b.commit();n++;}
+    }catch(err){console.warn('durée impossible',r.id,err);}
+  }
+  fixing=false;
+  if(n){toast('Durées calculées pour '+n+' extrait'+(n>1?'s':'')+' : elles s’affichent maintenant sur le site.');render();}
+}
+
 /* listes + suppression */
 async function render(){
   const g=$('#g-'+tab);g.innerHTML='<p class="empty">Chargement…</p>';
   try{
     const snap=await getDocs(query(collection(db,tab),orderBy('createdAt','desc')));
     if(snap.empty){g.innerHTML='<p class="empty">Rien pour l’instant. Ajoute ton premier élément.</p>';return;}
-    const rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));if(tab==='musiques')rows.sort((a,b)=>(typeof a.ordre==='number'?a.ordre:1e9)-(typeof b.ordre==='number'?b.ordre:1e9));ROWS=rows;
+    const rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));if(tab==='musiques')rows.sort((a,b)=>(typeof a.ordre==='number'?a.ordre:1e9)-(typeof b.ordre==='number'?b.ordre:1e9));ROWS=rows;if(tab==='musiques'&&!fixing){const miss=rows.filter(r=>!r.len&&!triedLen.has(r.id));if(miss.length)fixDurations(miss);}
     const img=r=>r.thumb||r.poster||r.cover;
     g.innerHTML=rows.map((r,i)=>`<div class="it ${tab==='montages'?'v':tab==='musiques'?'s':''}"><div class="th" style="${img(r)?`background-image:url('${esc(img(r))}')`:''}">${img(r)?'':tab==='musiques'?'♪':'Vidéo'}</div><div class="t">${tab==='musiques'?'<span class="cap">Position '+(i+1)+'</span>':''}<b>${esc(r.titre)}</b>${esc(r.cat||r.outils||r.desc||'')}</div>${tab==='musiques'?`<div class="mv"><button class="link" data-mv="-1" data-mid="${esc(r.id)}" ${i===0?'disabled':''} aria-label="Placer avant">◀ Avant</button><button class="link" data-mv="1" data-mid="${esc(r.id)}" ${i===rows.length-1?'disabled':''} aria-label="Placer après">Après ▶</button></div>`:''}<div class="act"><button class="link ed" data-ed="${esc(r.id)}">Modifier</button><button class="link" data-id="${esc(r.id)}">Supprimer</button></div></div>`).join('');
     if(tab==='affiches')$('#cats').innerHTML=[...new Set(rows.map(r=>r.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
