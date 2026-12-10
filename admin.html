@@ -244,7 +244,7 @@ async function makeExtract(file,start,dur){
     if(!window.lamejs)throw new Error('encodeur absent');
     const ac=new (window.AudioContext||window.webkitAudioContext)();
     const buf=await ac.decodeAudioData(await file.arrayBuffer());ac.close();
-    const R=32000,st=Math.min(start,Math.max(0,buf.duration-1)),d=Math.min(dur,buf.duration-st);
+    const R=32000,st=Math.min(start,Math.max(0,buf.duration-1)),d=Math.min(dur,buf.duration-st);window.__len=d;
     const off=new OfflineAudioContext(1,Math.ceil(d*R),R),src=off.createBufferSource();
     src.buffer=buf;src.connect(off.destination);src.start(0,st,d);
     const out=(await off.startRendering()).getChannelData(0),n=out.length,fade=Math.min(n,Math.floor(.5*R));
@@ -268,9 +268,9 @@ $('#fu').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.audio.fil
   busy(f,true);if(file)toast('Préparation de l’extrait…');
   try{
     let data=null;
-    if(file){data=await toURL(await makeExtract(file,start,dur));if(data.length>1000000)throw new Error('Extrait trop long : raccourcis la durée.');}
+    if(file){window.__len=0;data=await toURL(await makeExtract(file,start,dur));if(data.length>1000000)throw new Error('Extrait trop long : raccourcis la durée.');}
     const d={titre:f.titre.value.trim(),cat:f.cat.value.trim(),desc:f.desc.value.trim(),lien:f.lien.value.trim()};
-    if(file){d.start=start;d.dur=dur;}
+    if(file){d.start=start;d.dur=dur;if(window.__len>0)d.len=Math.round(window.__len);}
     if(f.cover.files[0])d.cover=await shrink(f.cover.files[0],[[500,.75]]);
     const b=writeBatch(db);
     if(edit){b.update(doc(db,'musiques',edit.id),d);if(data)b.set(doc(db,'audios',edit.id),{data});}
